@@ -65,6 +65,7 @@ export async function getPieceEntries(handles) {
       (_, i) => `
       p${i}: metaobjectByHandle(handle: { type: "${PIECE_TYPE}", handle: $h${i} }) {
         handle
+        displayName
         fields { key value }
       }`
     )
@@ -83,7 +84,8 @@ export async function getPieceEntries(handles) {
     const fields = Object.fromEntries(node.fields.map((f) => [f.key, f.value]));
     const templateKey = Object.keys(fields).find((key) => key.startsWith('template'));
     entries[node.handle] = {
-      name: fields.name || node.handle,
+      // The entry's display name, which is set to its name field
+      name: node.displayName || fields.name || node.handle,
       brand: fields.brand || '',
       width: Number(fields.width) || null,
       height: Number(fields.height) || null,
@@ -98,6 +100,13 @@ export async function getPieceEntries(handles) {
 // One upload slot per piece line and side. `needed` is how many graphics that
 // slot covers across the whole order line: the piece's qty in one unit times
 // the number of units ordered.
+// The upload slots for an order item, without looking up piece sizes: enough to
+// check that a slot belongs to the item and how many graphics it needs.
+export function slotsForItem(item) {
+  const { lines } = parsePieceList(item.graphicPieces);
+  return buildSlots(lines, {}, item.quantity);
+}
+
 export function buildSlots(lines, entries, orderedQuantity) {
   const slots = [];
   lines.forEach((line, i) => {
@@ -115,6 +124,7 @@ export function buildSlots(lines, entries, orderedQuantity) {
         height: entry?.height ?? null,
         unit: entry?.unit ?? '',
         scale: entry?.scale ?? 100,
+        templateUrl: entry?.templateUrl || '',
         needed: line.qty * orderedQuantity,
       });
     });

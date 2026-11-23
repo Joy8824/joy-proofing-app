@@ -5,6 +5,18 @@ import { parsePieceList, getPieceEntries, buildSlots } from '@/lib/graphicPieces
 
 // Customer-facing list of the items in an order that need graphics.
 // Access: the order's token (same check as the other customer routes).
+// The graphic templates for an item's pieces, from their Graphic Piece entries:
+// one link per different template file, named after its piece.
+function templatesFor(slots) {
+  const templates = [];
+  for (const slot of slots) {
+    if (!/^https?:\/\//.test(slot.templateUrl)) continue;
+    if (templates.some((template) => template.url === slot.templateUrl)) continue;
+    templates.push({ url: slot.templateUrl, name: slot.name });
+  }
+  return templates;
+}
+
 export async function GET(request) {
   const { searchParams } = new URL(request.url);
   const orderNumber = searchParams.get('orderNumber');
@@ -43,6 +55,7 @@ export async function GET(request) {
         // Same folder name the staff proofing pages use, so both sides line up.
         const folder = lineFolderName(item);
         const { lines, problems } = pieceLists[index];
+        const slots = buildSlots(lines, entries, item.quantity);
         for (const problem of problems) {
           console.warn(`graphic_pieces on "${item.name}": ${problem}`);
         }
@@ -51,10 +64,15 @@ export async function GET(request) {
           name: item.name,
           quantity: item.quantity,
           folder,
-          slots: buildSlots(lines, entries, item.quantity),
-          uploads: (uploadState.items[folder] || []).map((upload) => ({
+          slots,
+          templates: templatesFor(slots),
+          uploads: (uploadState.items[folder] || []).map((upload, i) => ({
+            // Uploads saved before ids existed are removed by their position.
+            id: upload.id || `legacy-${i}`,
             fileName: upload.fileName,
+            note: upload.note || '',
             quantity: upload.quantity,
+            slot: upload.slot || '',
           })),
         };
       });

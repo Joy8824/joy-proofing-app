@@ -2,10 +2,14 @@ const CHUNK_SIZE = 4 * 1024 * 1024;
 
 // options.itemFolder (optional): upload into that item's own subfolder of the
 // order's Customer folder. Leave it out for the usual single-folder upload.
+// options.slot (optional, with itemFolder): a further subfolder for one piece
+// and side of the item, such as "1-sego-lightbox-100x225-front".
+// Returns { path }: where Dropbox saved the file.
 export async function uploadFileInChunks(file, orderNumber, folderType, token, onProgress, options = {}) {
   const totalChunks = Math.ceil(file.size / CHUNK_SIZE);
   let sessionId = null;
   let offset = 0;
+  let savedPath = null;
 
   for (let i = 0; i < totalChunks; i++) {
     const start = i * CHUNK_SIZE;
@@ -27,6 +31,7 @@ export async function uploadFileInChunks(file, orderNumber, folderType, token, o
     formData.append('offset', String(offset));
     formData.append('action', action);
     if (options.itemFolder) formData.append('itemFolder', options.itemFolder);
+    if (options.slot) formData.append('slot', options.slot);
     if (sessionId) formData.append('sessionId', sessionId);
 
     const res = await fetch('/api/upload-chunk', { method: 'POST', body: formData });
@@ -36,7 +41,9 @@ export async function uploadFileInChunks(file, orderNumber, folderType, token, o
     }
     const data = await res.json();
     if (action === 'start') sessionId = data.sessionId;
+    if (data.path) savedPath = data.path;
     offset += chunk.size;
     if (onProgress) onProgress(offset / file.size);
   }
+  return { path: savedPath };
 }
