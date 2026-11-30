@@ -55,6 +55,11 @@ export async function POST(request) {
   const slot = body.slot ? String(body.slot) : '';
   const note = String(body.note || '').trim().slice(0, NOTE_LIMIT);
   const savedPath = body.savedPath ? String(body.savedPath) : '';
+  // Where the preview images for the review page were saved, if any
+  const previews = {
+    plain: body.previews?.plain ? String(body.previews.plain) : '',
+    overlay: body.previews?.overlay ? String(body.previews.overlay) : '',
+  };
 
   if (
     !validOrderAndItem(orderNumber, itemFolder) ||
@@ -70,6 +75,13 @@ export async function POST(request) {
   const itemPrefix = `/${orderNumber}/Customer/${itemFolder}/`.toLowerCase();
   if (savedPath && (!savedPath.toLowerCase().startsWith(itemPrefix) || savedPath.includes('..'))) {
     return badRequest();
+  }
+  // And previews inside this item's folder of Previews.
+  const previewPrefix = `/${orderNumber}/Previews/${itemFolder}/`.toLowerCase();
+  for (const path of Object.values(previews)) {
+    if (path && (!path.toLowerCase().startsWith(previewPrefix) || path.includes('..'))) {
+      return badRequest();
+    }
   }
 
   try {
@@ -106,6 +118,7 @@ export async function POST(request) {
       ...(slot ? { slot } : {}),
       ...(note ? { note } : {}),
       ...(savedPath ? { savedPath } : {}),
+      ...(previews.plain || previews.overlay ? { previews } : {}),
       uploadedAt: new Date().toISOString(),
     });
     state.items[itemFolder] = uploads;
@@ -150,10 +163,14 @@ export async function DELETE(request) {
     const filePath =
       removed.savedPath ||
       `/${orderNumber}/Customer/${itemFolder}/${removed.slot ? `${removed.slot}/` : ''}${removed.fileName}`;
-    try {
-      await getDropboxClient().filesDeleteV2({ path: filePath });
-    } catch (err) {
-      if (err?.status !== 409) throw err; // 409: already gone, which is fine
+    const dbx = getDropboxClient();
+    for (const path of [filePath, removed.previews?.plain, removed.previews?.overlay]) {
+      if (!path) continue;
+      try {
+        await dbx.filesDeleteV2({ path });
+      } catch (err) {
+        if (err?.status !== 409) throw err; // 409: already gone, which is fine
+      }
     }
 
     state.items[itemFolder] = uploads;

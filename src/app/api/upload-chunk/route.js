@@ -8,6 +8,8 @@ const FOLDER_CONFIG = {
   customer: { path: 'Customer' },
   proof: { path: 'Proof' },
   finishedphotos: { path: 'Finished Photos' },
+  // Preview images of customer uploads for the review page (per item and slot)
+  preview: { path: 'Previews' },
 };
 
 function safeName(name) {
@@ -47,7 +49,11 @@ export async function POST(request) {
   return Response.json({ error: 'Missing or invalid data' }, { status: 400 });
 }
 
-  if (itemFolder && (folderType !== 'customer' || !/^[a-z0-9-]{1,60}$/.test(itemFolder))) {
+  if (itemFolder && (!['customer', 'preview'].includes(folderType) || !/^[a-z0-9-]{1,60}$/.test(itemFolder))) {
+    return Response.json({ error: 'Missing or invalid data' }, { status: 400 });
+  }
+  // Previews only ever go into an item's own folder.
+  if (folderType === 'preview' && !itemFolder) {
     return Response.json({ error: 'Missing or invalid data' }, { status: 400 });
   }
   if (slot && (!itemFolder || !/^[a-z0-9-]{1,120}$/.test(slot))) {

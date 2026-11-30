@@ -2,10 +2,12 @@
 // in the customer's browser, before anything is uploaded.
 //
 // PDFs (and Illustrator files saved with PDF content): the page size must
-// match the piece. JPG and PNG: the proportions must match (or, for pieces sized
+// match the piece. Images (JPG, PNG, WEBP and other types a browser can open):
+// the proportions must match (or, for pieces sized
 // in pixels, the exact pixel size); an image whose resolution at the piece's
-// size is below MIN_DPI only gets a note. Other file types pass through
-// unchecked for now.
+// size is below MIN_DPI only gets a note. A file that can't be checked (another
+// file type, or one that can't be read) is blocked, with a request for a PDF,
+// JPG or PNG.
 // The file itself is only read, never changed.
 
 const POINTS_PER_INCH = 72;
@@ -17,7 +19,7 @@ const MIN_DPI = 100;
 let pdfjsPromise = null;
 
 // The PDF library is large, so it is loaded only the first time a PDF is checked.
-function loadPdfjs() {
+export function loadPdfjs() {
   if (!pdfjsPromise) {
     pdfjsPromise = import('pdfjs-dist').then((pdfjs) => {
       pdfjs.GlobalWorkerOptions.workerSrc = new URL(
@@ -35,12 +37,10 @@ export function isPdfLike(file) {
   return file?.type === 'application/pdf' || name.endsWith('.pdf') || name.endsWith('.ai');
 }
 
-// Reads the size of a PDF's first page, in inches, as it would be shown or
-// printed (rotation included). Reads only the parts of the file it needs, so
-// large files are quick. Returns { width, height, pages }.
-export async function readPdfPageSize(file, pdfjs) {
-  const lib = pdfjs || (await loadPdfjs());
-
+// Opens a PDF from a local file, reading only the parts of the file it needs,
+// so large files are quick. Returns the pdf.js loading task; call
+// task.destroy() when done.
+export async function openPdfFile(file, lib) {
   const initialLength = Math.min(file.size, 256 * 1024);
   const initialData = new Uint8Array(await file.slice(0, initialLength).arrayBuffer());
   const transport = new lib.PDFDataRangeTransport(file.size, initialData);
@@ -51,14 +51,20 @@ export async function readPdfPageSize(file, pdfjs) {
       .then((buffer) => transport.onDataRange(begin, new Uint8Array(buffer)));
   };
 
-  const task = lib.getDocument({
+  return lib.getDocument({
     range: transport,
     length: file.size,
     disableAutoFetch: true,
     disableStream: true,
     isEvalSupported: false,
   });
+}
 
+// Reads the size of a PDF's first page, in inches, as it would be shown or
+// printed (rotation included). Returns { width, height, pages }.
+export async function readPdfPageSize(file, pdfjs) {
+  const lib = pdfjs || (await loadPdfjs());
+  const task = await openPdfFile(file, lib);
   const doc = await task.promise;
   try {
     const page = await doc.getPage(1);
@@ -75,7 +81,33 @@ export async function readPdfPageSize(file, pdfjs) {
 
 export function isImage(file) {
   const name = (file?.name || '').toLowerCase();
-  return ['image/jpeg', 'image/png'].includes(file?.type) || /\.(jpe?g|png)$/.test(name);
+  return (file?.type || '').startsWith('image/') || /\.(jpe?g|png|webp|gif|avif|bmp)$/.test(name);
+}
+
+// An image's width and height in pixels, read from its header. Used when the
+// browser can't open the image, which happens with very large files. PNG and
+// JPG only; anything else gives null.
+export function readHeaderSize(bytes) {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+
+  // PNG: the IHDR chunk right after the signature holds width and height
+  if (bytes.length >= 24 && bytes[0] === 0x89 && bytes[1] === 0x50) {
+    return { width: view.getUint32(16), height: view.getUint32(20) };
+  }
+
+  // JPG: walk the segments to the frame header (SOF), which holds the size
+  if (bytes[0] === 0xff && bytes[1] === 0xd8) {
+    let pos = 2;
+    while (pos + 9 <= bytes.length && bytes[pos] === 0xff) {
+      const marker = bytes[pos + 1];
+      const isFrame = marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker);
+      if (isFrame) {
+        return { width: view.getUint16(pos + 7), height: view.getUint16(pos + 5) };
+      }
+      pos += 2 + view.getUint16(pos + 2);
+    }
+  }
+  return null;
 }
 
 // An image's width and height in pixels, as it displays
@@ -154,29 +186,44 @@ function formatInches(value, unit) {
 
 // Checks a file against a slot. Returns:
 //   { status: 'ok', warning? }  matches the piece; warning: a note to show
-//   { status: 'mismatch', message }  wrong size: the upload should be blocked
-//   { status: 'skipped' }   not a file type or piece we can check yet
-//   { status: 'unreadable' } a file we couldn't read; let it through unchecked
+//   { status: 'mismatch', message }  wrong size, or a file we can't check:
+//                                    the upload should be blocked
+//   { status: 'skipped' }   a piece with no size to check against
+const CANT_CHECK = {
+  status: 'mismatch',
+  message: "We couldn't check this file. Please upload a PDF, JPG or PNG.",
+};
+
 export async function checkFileSize(file, slot, pdfjs) {
-  if (isImage(file) && slot?.width && slot?.height) {
+  if (!slot?.width || !slot?.height) return { status: 'skipped' };
+
+  if (isImage(file)) {
     try {
-      const size = await readImageSize(file);
+      let size;
+      try {
+        size = await readImageSize(file);
+      } catch {
+        const header = new Uint8Array(await file.slice(0, 1024 * 1024).arrayBuffer());
+        size = readHeaderSize(header);
+        if (!size) throw new Error('Could not read image size');
+      }
       return checkImageSize(size, slot);
     } catch (err) {
       console.warn('Could not read image size:', err);
-      return { status: 'unreadable' };
+      return CANT_CHECK;
     }
   }
 
+  if (!isPdfLike(file)) return CANT_CHECK;
   const expected = pieceSizeInInches(slot);
-  if (!expected || !isPdfLike(file)) return { status: 'skipped' };
+  if (!expected) return { status: 'skipped' }; // a PDF for a piece sized in pixels
 
   let actual;
   try {
     actual = await readPdfPageSize(file, pdfjs);
   } catch (err) {
     console.warn('Could not read PDF size:', err);
-    return { status: 'unreadable' };
+    return CANT_CHECK;
   }
 
   if (close(actual.width, expected.width) && close(actual.height, expected.height)) {

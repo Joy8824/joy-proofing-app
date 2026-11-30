@@ -3,6 +3,7 @@ import { useParams, useSearchParams } from 'next/navigation';
 import { useState, useEffect, useRef } from 'react';
 import { uploadFileInChunks } from '@/lib/uploadFile';
 import { checkFileSize } from '@/lib/fileSizeCheck';
+import { makePreviews } from '@/lib/proofPreview';
 
 // Per-item upload page: lists the items in the order that need graphics.
 // Items made of graphic pieces (custom.graphic_pieces on the variant) get one
@@ -12,7 +13,8 @@ import { checkFileSize } from '@/lib/fileSizeCheck';
 // quantity is saved so the page can show what is still uncovered. The customer
 // can add a note to each upload, and remove an upload they got wrong. A file for
 // a piece is checked against the piece's size before it is uploaded (see
-// fileSizeCheck.js); a wrong-size file is blocked.
+// fileSizeCheck.js); a wrong-size file is blocked. After each upload, preview
+// images for the review page are made and saved too (see proofPreview.js).
 // Still to come: size checks, and telling Make once every item is covered.
 
 // "40.16 × 89.37 in", plus a note when the template is not full size
@@ -127,6 +129,8 @@ export default function UploadItemsPage() {
         { itemFolder: item.folder, slot: slotKey(slot) }
       );
 
+      const previews = await savePreviews(item, slot, file);
+
       const res = await fetch('/api/item-uploads', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -137,6 +141,7 @@ export default function UploadItemsPage() {
           slot: slotKey(slot),
           fileName: file.name,
           savedPath: saved?.path || '',
+          previews,
           quantity,
           note,
         }),
@@ -154,6 +159,28 @@ export default function UploadItemsPage() {
         msg: err.message || 'Something went wrong. Try again.',
       });
     }
+  }
+
+  // Makes the review page's preview images of an uploaded file and saves them to
+  // the order's Previews folder. Returns where they were saved. Previews are
+  // extras: if they can't be made, the upload itself still counts.
+  async function savePreviews(item, slot, file) {
+    const saved = { plain: '', overlay: '' };
+    try {
+      const { plain, overlay } = await makePreviews(file, slot?.templateUrl);
+      const base = file.name.replace(/\.[^.]+$/, '');
+      const options = { itemFolder: item.folder, slot: slotKey(slot) };
+      for (const [kind, blob] of [['plain', plain], ['overlay', overlay]]) {
+        if (!blob) continue;
+        const name = `${base} - ${kind === 'plain' ? 'preview' : 'overlay'}.jpg`;
+        const previewFile = new File([blob], name, { type: 'image/jpeg' });
+        const result = await uploadFileInChunks(previewFile, orderNumber, 'preview', token, null, options);
+        saved[kind] = result?.path || '';
+      }
+    } catch (err) {
+      console.warn('Could not save previews:', err);
+    }
+    return saved;
   }
 
   // Removes an upload: its file in Dropbox and its record

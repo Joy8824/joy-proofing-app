@@ -73,6 +73,11 @@ export async function GET(request) {
             note: upload.note || '',
             quantity: upload.quantity,
             slot: upload.slot || '',
+            // Which preview images exist for the review page
+            previews: {
+              plain: Boolean(upload.previews?.plain),
+              overlay: Boolean(upload.previews?.overlay),
+            },
           })),
         };
       });
