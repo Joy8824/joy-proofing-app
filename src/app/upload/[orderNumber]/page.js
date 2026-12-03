@@ -54,7 +54,7 @@ export default function UploadPage() {
       await fetch('/api/notify-upload', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ orderNumber, folderType: 'customer' }),
+        body: JSON.stringify({ orderNumber, folderType: 'customer', token }),
       });
 
       setStatus('ok');

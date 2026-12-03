@@ -1,4 +1,5 @@
 import { getDropboxClient } from '@/lib/dropbox';
+import { verifyOrderToken } from '@/lib/shopify';
 
 const FOLDER_CONFIG = {
   customer: { path: 'Customer', label: 'Customer uploaded graphic' },
@@ -7,11 +8,17 @@ const FOLDER_CONFIG = {
 };
 
 export async function POST(request) {
-  const { orderNumber, folderType, fileName } = await request.json();
+  const { orderNumber, folderType, fileName, token } = await request.json();
   const config = FOLDER_CONFIG[folderType];
+
   if (!orderNumber || !config) {
     return Response.json({ error: 'Missing or invalid data' }, { status: 400 });
   }
+
+    if (!(await verifyOrderToken(orderNumber, token))) {
+    return Response.json({ error: 'Invalid or expired link' }, { status: 403 });
+  }
+
 
   const dbx = getDropboxClient();
   const folderPath = `/${orderNumber}/${config.path}`;
