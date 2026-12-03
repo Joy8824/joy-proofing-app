@@ -96,7 +96,7 @@ The stage lives in the order metafield `custom.order_stage`.
 | `finishedgallery/[orderNumber]` | customer | Gallery of the finished photos |
 | `staff/proofing/[orderNumber]` | staff | Upload proof sets per product: a graphic and an overlay image (PNG/JPG, resized to 900 px) |
 | `staff/review/[orderNumber]` | staff | Review each set, enter quantities per set, and mark the order DONE |
-| `staff/notifications` | staff | Keeps a tab open that plays a sound and shows a browser notification when a new customer graphic arrives |
+
 
 ### API routes (`src/app/api`)
 
@@ -119,8 +119,6 @@ The stage lives in the order metafield `custom.order_stage`.
 | `staff-proof-sets` | staff key | Lists each product's uploaded proof sets with temporary image links |
 | `staff-proof-upload` | staff key | Uploads one proof image (graphic or overlay) for a product and set |
 | `staff-proof-state` | staff key | Reads or saves set quantities, and marks DONE after checking everything adds up |
-| `recent-uploads` | none | Lists customer files uploaded in the last 2 minutes (used by `staff/notifications`) |
-| `test-dropbox` | none | Debug route that lists the Dropbox root folder |
 
 ### Shared code (`src/lib`)
 
@@ -141,6 +139,5 @@ The stage lives in the order metafield `custom.order_stage`.
 ## Things to know
 
 - **Make webhook addresses are written directly in the code** (`notify-upload`, `upload` and `review-decision`). Moving them to environment variables would make them easier to change.
-- **`recent-uploads` and `test-dropbox` have no access check.** `staff/notifications` depends on `recent-uploads`.
 - **The cart upload page's default back-to-cart address is the test store.** It uses the page the customer came from when it can, so check this default before going live.
 - **The Shopify account link** on the review page (`shopify.com/67977838726/account/orders`) is specific to this store.
