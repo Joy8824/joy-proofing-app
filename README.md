@@ -140,4 +140,4 @@ The stage lives in the order metafield `custom.order_stage`.
 
 - **Make webhook addresses are written directly in the code** (`notify-upload`, `upload` and `review-decision`). Moving them to environment variables would make them easier to change.
 - **The cart upload page's default back-to-cart address is the test store.** It uses the page the customer came from when it can, so check this default before going live.
-- **The Shopify account link** on the review page (`shopify.com/67977838726/account/orders`) is specific to this store.
+- **The Shopify account link** on the review page (`shopify.com/7774109781/account/orders`) is specific to this store.

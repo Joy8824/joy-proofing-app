@@ -91,7 +91,7 @@ export default function ReviewPage() {
         </a>
         <h1 className="font-display font-bold uppercase text-2xl text-ink mb-2">Already Reviewed</h1>
         <p className="text-ink-light max-w-sm">A decision has already been submitted for this proof. If you have questions, please contact us.</p>
-        <a href="https://shopify.com/67977838726/account/orders" className="text-sm text-ink-light underline hover:text-ink mt-6">
+        <a href="https://shopify.com/7774109781/account/orders" className="text-sm text-ink-light underline hover:text-ink mt-6">
         ← Back to your orders
       </a>
       </div>
@@ -116,7 +116,7 @@ export default function ReviewPage() {
             : "We've received your feedback and will follow up on next steps."}
         </p>
         <a
-          href="https://shopify.com/67977838726/account/orders"
+          href="https://shopify.com/7774109781/account/orders"
           className="text-sm text-ink-light underline hover:text-ink mt-6"
         >
           ← Back to your orders
@@ -139,7 +139,7 @@ export default function ReviewPage() {
             Review Your Proof — Order #{orderNumber}
           </h1>
           <div className="text-center mb-6">
-          <a href="https://shopify.com/67977838726/account/orders" className="text-sm text-ink-light underline hover:text-ink">
+          <a href="https://shopify.com/7774109781/account/orders" className="text-sm text-ink-light underline hover:text-ink">
           ← Back to your orders
           </a>
           </div>

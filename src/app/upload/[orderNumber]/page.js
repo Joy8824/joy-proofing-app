@@ -100,7 +100,7 @@ export default function UploadPage() {
             ? "This order's proof has been approved and is moving into production."
             : "A proof has already been uploaded for this order and is awaiting review."}
         </p>
-        <a href="https://shopify.com/67977838726/account/orders" className="text-sm text-ink-light underline hover:text-ink mt-6">
+        <a href="https://shopify.com/7774109781/account/orders" className="text-sm text-ink-light underline hover:text-ink mt-6">
           ← Back to your orders
         </a>
       </div>
@@ -123,7 +123,7 @@ export default function UploadPage() {
           </h1>
           <p className="font-semibold text-ink-light text-center mb-2">Order #{orderNumber}</p>
           <div className="text-center mb-8">
-            <a href="https://shopify.com/67977838726/account/orders" className="text-sm text-ink-light underline hover:text-ink">
+            <a href="https://shopify.com/7774109781/account/orders" className="text-sm text-ink-light underline hover:text-ink">
               ← Back to your orders
             </a>
           </div>
