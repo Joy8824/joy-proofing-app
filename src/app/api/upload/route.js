@@ -60,7 +60,7 @@ export async function POST(request) {
         year: 'numeric', month: 'long', day: 'numeric',
       });
 
-      await fetch('https://hook.us2.make.com/3a9db2qthh9t0vda3pvok9rrbue2nkeq', {
+      await fetch(process.env.MAKE_DECISION_WEBHOOK_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

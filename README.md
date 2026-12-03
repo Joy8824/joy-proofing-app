@@ -32,6 +32,8 @@ Create a `.env.local` file in the project root (it is git-ignored, never commit 
 | `STAFF_KEY` | Shared secret for the staff pages and their API routes |
 | `CRON_SECRET` | Secret for the daily cleanup route (Vercel Cron sends it automatically) |
 | `PENDING_RETENTION_HOURS` | Optional. Hours before an unpurchased pending upload is deleted. Default 24 |
+| `MAKE_PROOFING_WEBHOOK_URL` | Make "Proofing app" webhook, called after customer uploads and proof uploads |
+| `MAKE_DECISION_WEBHOOK_URL` | Make webhook called when a customer approves or rejects a proof |
 
 The same variables must exist in Vercel under **Settings → Environment Variables**.
 
@@ -138,6 +140,4 @@ The stage lives in the order metafield `custom.order_stage`.
 
 ## Things to know
 
-- **Make webhook addresses are written directly in the code** (`notify-upload`, `upload` and `review-decision`). Moving them to environment variables would make them easier to change.
-- **The cart upload page's default back-to-cart address is the test store.** It uses the page the customer came from when it can, so check this default before going live.
 - **The Shopify account link** on the review page (`shopify.com/7774109781/account/orders`) is specific to this store.
