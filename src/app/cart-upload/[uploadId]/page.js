@@ -15,7 +15,7 @@ export default function CartUploadPage() {
   const inputRef = useRef(null);
 
 
-    const [cartUrl, setCartUrl] = useState('https://test-47rua0fn.myshopify.com/cart');
+    const [cartUrl, setCartUrl] = useState('https://joydisplays.com/cart');
 
   useEffect(() => {
     try {
