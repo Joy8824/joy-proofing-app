@@ -39,7 +39,7 @@ export default function FinishedPhotosPage() {
     await fetch('/api/notify-upload', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ orderNumber, folderType: 'finishedphotos' }),
+      body: JSON.stringify({ orderNumber, folderType: 'finishedphotos', token }),
     });
 
     setStatus('ok');
