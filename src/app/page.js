@@ -1,5 +1,3 @@
-import { redirect } from 'next/navigation';
-
 export default function Home() {
-  redirect('https://joydisplays.com');
-};
+  return <p>Test site</p>;
+}
