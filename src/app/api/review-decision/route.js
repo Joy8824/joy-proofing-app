@@ -39,7 +39,7 @@ try {
 }
 
   try {
-    await fetch('https://hook.us2.make.com/f77r3lpcvi8x1dmlfh43axme7qrgn7l1', {
+    await fetch(process.env.MAKE_DECISION_WEBHOOK_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ orderNumber, decision, comment }),
