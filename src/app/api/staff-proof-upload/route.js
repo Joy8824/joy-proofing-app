@@ -1,4 +1,4 @@
-import { getDropboxClient } from '@/lib/dropbox';
+import { getDropboxClient, DBX_ROOT } from '@/lib/dropbox';
 import { verifyStaffKey } from '@/lib/staffAuth';
 import { getOrderProducts } from '@/lib/shopify';
 import { lineFolderName } from '@/lib/proofFolders';
@@ -53,7 +53,7 @@ export async function POST(request) {
     }
 
     const dbx = getDropboxClient();
-    const folderPath = `/${orderNumber}/Proof/${lineFolderName(item)}`;
+    const folderPath = `${DBX_ROOT}/${orderNumber}/Proof/${lineFolderName(item)}`;
     const baseName = `set-${setNumber}-${kind}`;
 
     // Remove any earlier version of this slot, whatever its format

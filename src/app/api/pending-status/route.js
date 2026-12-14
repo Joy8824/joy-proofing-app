@@ -1,4 +1,4 @@
-import { getDropboxClient } from '@/lib/dropbox';
+import { getDropboxClient, DBX_ROOT } from '@/lib/dropbox';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,7 +15,7 @@ export async function GET(request) {
   const dbx = getDropboxClient();
 
   try {
-    const res = await dbx.filesListFolder({ path: `/Pending/${uploadId}` });
+    const res = await dbx.filesListFolder({ path: `${DBX_ROOT}/Pending/${uploadId}` });
     const fileCount = res.result.entries.filter((e) => e['.tag'] === 'file').length;
     return Response.json({ hasFiles: fileCount > 0, fileCount });
   } catch (err) {

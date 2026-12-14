@@ -1,4 +1,4 @@
-import { getDropboxClient } from '@/lib/dropbox';
+import { getDropboxClient, DBX_ROOT } from '@/lib/dropbox';
 
 const ID_RE = /^[a-zA-Z0-9-]{20,64}$/;
 const ALLOWED_EXT = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'tif', 'tiff', 'svg', 'eps', 'pdf', 'psd', 'ai'];
@@ -39,7 +39,7 @@ export async function POST(request) {
   }
 
   const dbx = getDropboxClient();
-  const folder = `/Pending/${uploadId}`;
+  const folder = `${DBX_ROOT}/Pending/${uploadId}`;
   const filePath = `${folder}/${fileName}`;
 
   // On the first request for a file, make sure this cart isn't over its limits

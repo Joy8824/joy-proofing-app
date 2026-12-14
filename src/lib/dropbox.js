@@ -7,3 +7,5 @@ export function getDropboxClient() {
     refreshToken: process.env.DROPBOX_REFRESH_TOKEN,
   });
 }
+
+export const DBX_ROOT = process.env.DROPBOX_ROOT || '';

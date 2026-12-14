@@ -1,4 +1,4 @@
-import { getDropboxClient } from '@/lib/dropbox';
+import { getDropboxClient, DBX_ROOT } from '@/lib/dropbox';
 import { verifyOrderToken } from '@/lib/shopify';
 
 const FOLDER_CONFIG = {
@@ -21,7 +21,7 @@ export async function POST(request) {
 
 
   const dbx = getDropboxClient();
-  const folderPath = `/${orderNumber}/${config.path}`;
+  const folderPath = `${DBX_ROOT}/${orderNumber}/${config.path}`;
 
   async function getShareUrl(path) {
     try {

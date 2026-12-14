@@ -1,4 +1,4 @@
-import { getDropboxClient } from '@/lib/dropbox';
+import { getDropboxClient, DBX_ROOT } from '@/lib/dropbox';
 import { verifyStaffKey } from '@/lib/staffAuth';
 import { getOrderProducts } from '@/lib/shopify';
 import { lineFolderName } from '@/lib/proofFolders';
@@ -27,7 +27,7 @@ export async function GET(request) {
 
     await Promise.all(
       order.items.filter((i) => !i.hardwareOnly).map(async (item) => {
-        const folderPath = `/${orderNumber}/Proof/${lineFolderName(item)}`;
+        const folderPath = `${DBX_ROOT}/${orderNumber}/Proof/${lineFolderName(item)}`;
 
         let entries;
         try {

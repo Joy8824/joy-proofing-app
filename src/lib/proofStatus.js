@@ -1,8 +1,8 @@
-import { getDropboxClient } from '@/lib/dropbox';
+import { getDropboxClient, DBX_ROOT } from '@/lib/dropbox';
 
 export async function getProofStatus(orderNumber) {
   const dbx = getDropboxClient();
-  const folderPath = `/${orderNumber}/Proof`;
+  const folderPath = `${DBX_ROOT}/${orderNumber}/Proof`;
 
   let entries;
   try {

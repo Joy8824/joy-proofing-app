@@ -1,4 +1,4 @@
-import { getDropboxClient } from '@/lib/dropbox';
+import { getDropboxClient, DBX_ROOT } from '@/lib/dropbox';
 import { verifyOrderToken } from '@/lib/shopify';
 
 const FOLDER_CONFIG = {
@@ -32,7 +32,7 @@ export async function POST(request) {
 
   const buffer = Buffer.from(await file.arrayBuffer());
   const dbx = getDropboxClient();
-  const filePath = `/${orderNumber}/${config.path}/${file.name}`;
+  const filePath = `${DBX_ROOT}/${orderNumber}/${config.path}/${file.name}`;
 
   try {
     await dbx.filesUpload({
@@ -44,7 +44,7 @@ export async function POST(request) {
 
     if (notify) {
       const linkPath = config.linkTarget === 'folder'
-        ? `/${orderNumber}/${config.path}`
+        ? `${DBX_ROOT}/${orderNumber}/${config.path}`
         : filePath;
 
       let shareUrl;

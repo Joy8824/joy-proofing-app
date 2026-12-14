@@ -1,10 +1,10 @@
-import { getDropboxClient } from '@/lib/dropbox';
+import { getDropboxClient, DBX_ROOT } from '@/lib/dropbox';
 import { lineFolderName } from '@/lib/proofFolders';
 
 const FILE_PATTERN = /^set-(\d+)-(graphic|overlay)\.(png|jpg)$/i;
 
 const emptyState = () => ({ quantities: {}, done: false, doneAt: null });
-const statePath = (orderNumber) => `/${orderNumber}/.proof-state.json`;
+const statePath = (orderNumber) => `${DBX_ROOT}/${orderNumber}/.proof-state.json`;
 
 export async function readProofState(orderNumber) {
   const dbx = getDropboxClient();
@@ -37,7 +37,7 @@ export async function writeProofState(orderNumber, state) {
 // Which sets exist for a product, and whether each has both images
 export async function listSetsForItem(orderNumber, item) {
   const dbx = getDropboxClient();
-  const folderPath = `/${orderNumber}/Proof/${lineFolderName(item)}`;
+  const folderPath = `${DBX_ROOT}/${orderNumber}/Proof/${lineFolderName(item)}`;
 
   let entries;
   try {

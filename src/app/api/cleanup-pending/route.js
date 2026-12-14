@@ -1,4 +1,4 @@
-import { getDropboxClient } from '@/lib/dropbox';
+import { getDropboxClient, DBX_ROOT } from '@/lib/dropbox';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
@@ -29,7 +29,7 @@ export async function GET(request) {
 
   let folders;
   try {
-    const entries = await listAll(dbx, '/Pending');
+    const entries = await listAll(dbx, `${DBX_ROOT}/Pending`);
     // Only touch folders whose name looks like an upload ID
     folders = entries.filter((e) => e['.tag'] === 'folder' && ID_RE.test(e.name));
   } catch (err) {
@@ -46,7 +46,7 @@ export async function GET(request) {
   const errors = [];
 
   for (const folder of folders) {
-    const path = `/Pending/${folder.name}`;
+    const path = `${DBX_ROOT}/Pending/${folder.name}`;
     try {
       const files = (await listAll(dbx, path)).filter((e) => e['.tag'] === 'file');
 

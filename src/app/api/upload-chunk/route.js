@@ -1,4 +1,4 @@
-import { getDropboxClient } from '@/lib/dropbox';
+import { getDropboxClient, DBX_ROOT } from '@/lib/dropbox';
 import { verifyOrderToken, getOrderStage } from '@/lib/shopify';
 import { PROOF_UPLOAD_STAGE } from '@/lib/proofStage';
 
@@ -65,14 +65,14 @@ export async function POST(request) {
 
   const buffer = Buffer.from(await chunk.arrayBuffer());
   const dbx = getDropboxClient();
-  const filePath = `/${orderNumber}/${config.path}/${fileName}`;
+  const filePath = `${DBX_ROOT}/${orderNumber}/${config.path}/${fileName}`;
 
   try {
     if (action === 'single') {
       await dbx.filesUpload({ path: filePath, contents: buffer, mode: { '.tag': 'add' }, autorename: true });
       if (folderType === 'proof') {
         try {
-          await dbx.filesDeleteV2({ path: `/${orderNumber}/Proof/.decision.json` });
+          await dbx.filesDeleteV2({ path: `${DBX_ROOT}/${orderNumber}/Proof/.decision.json` });
         } catch {
           // nothing to delete, that's fine
         }
@@ -95,7 +95,7 @@ export async function POST(request) {
       });
       if (folderType === 'proof') {
         try {
-          await dbx.filesDeleteV2({ path: `/${orderNumber}/Proof/.decision.json` });
+          await dbx.filesDeleteV2({ path: `${DBX_ROOT}/${orderNumber}/Proof/.decision.json` });
         } catch {
           // nothing to delete, that's fine
         }

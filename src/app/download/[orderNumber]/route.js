@@ -1,4 +1,4 @@
-import { getDropboxClient } from '@/lib/dropbox';
+import { getDropboxClient, DBX_ROOT } from '@/lib/dropbox';
 import { verifyOrderToken } from '@/lib/shopify';
 
 function messagePage(title, text, status) {
@@ -29,7 +29,7 @@ export async function GET(request, { params }) {
   }
 
   const dbx = getDropboxClient();
-  const folderPath = `/${orderNumber}/Proof`;
+  const folderPath = `${DBX_ROOT}/${orderNumber}/Proof`;
 
   try {
     const result = await dbx.filesListFolder({ path: folderPath });
