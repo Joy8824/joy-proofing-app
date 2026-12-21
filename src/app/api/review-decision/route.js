@@ -2,9 +2,9 @@ import { verifyOrderToken, getOrderStage } from '@/lib/shopify';
 import { getDropboxClient, DBX_ROOT } from '@/lib/dropbox';
 
 export async function POST(request) {
-    const { orderNumber, decision, comment, token, firstName, lastName } = await request.json();
-  if (!orderNumber || !decision || !firstName?.trim() || !lastName?.trim()) {
-    return Response.json({ error: 'Missing data' }, { status: 400 });
+  const { orderNumber, decision, comment, token, fullName } = await request.json();
+  if (!orderNumber || !decision || !fullName?.trim()) { 
+  return Response.json({ error: 'Missing data' }, { status: 400 });
   }
 
   try {
@@ -42,7 +42,7 @@ try {
     await fetch(process.env.MAKE_DECISION_WEBHOOK_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ orderNumber, decision, comment, firstName: firstName.trim(), lastName: lastName.trim(), consentAt: new Date().toISOString() }),
+      body: JSON.stringify({ orderNumber, decision, comment, fullName: fullName.trim(), consentAt: new Date().toISOString() }),
     });
     return Response.json({ success: true });
   } catch (err) {
