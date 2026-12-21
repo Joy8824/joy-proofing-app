@@ -15,6 +15,7 @@ export default function ReviewPage() {
   const [comment, setComment] = useState('');
   const [fullName, setFullName] = useState('');
   const [agreed, setAgreed] = useState(false);
+  const [attempted, setAttempted] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [decisionMade, setDecisionMade] = useState(null);
 
@@ -50,6 +51,17 @@ export default function ReviewPage() {
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false));
   }, [linkValid, alreadyDecided, orderNumber, token]);
+
+    function handleDecision(decision) {
+    const ready = fullName.trim() && (decision === 'rejected' || agreed);
+    if (!ready) {
+      setAttempted(decision);
+      return;
+    }
+    setAttempted(null);
+    submitDecision(decision);
+  }
+
 
   async function submitDecision(decision) {
   setSubmitting(true);
@@ -125,6 +137,15 @@ export default function ReviewPage() {
     );
   }
 
+    const nameOk = fullName.trim().length > 0;
+  const approveReady = nameOk && agreed;
+  const message =
+    attempted === 'approved' && !approveReady
+      ? 'Please fill out your full name and check the terms box.'
+      : attempted === 'rejected' && !nameOk
+        ? 'Please fill out your full name.'
+        : null;
+
   return (
     <div className="min-h-screen bg-paper flex flex-col">
       <div className="h-6 bg-brand-green" />
@@ -179,17 +200,17 @@ export default function ReviewPage() {
             <span>I have reviewed the entire proof, including the Terms &amp; Conditions on page 1, and I agree to them and approve this artwork for print.</span>
           </label>
           <div className="flex gap-3">
-            <button onClick={() => submitDecision('approved')} disabled={submitting || !fullName.trim() || !agreed}
-              className="flex-1 bg-brand-green text-white font-semibold uppercase rounded-xl py-3">
+              <button onClick={() => handleDecision('approved')} disabled={submitting} aria-disabled={!approveReady}
+              className={`flex-1 font-semibold uppercase rounded-xl py-3 ${approveReady ? 'bg-brand-green text-white' : 'bg-line text-ink-light cursor-not-allowed'}`}>
               Approve
             </button>
-            <button onClick={() => submitDecision('rejected')} disabled={submitting || !fullName.trim()}
-              className="flex-1 bg-error text-white font-semibold uppercase rounded-xl py-3">
+              <button onClick={() => handleDecision('rejected')} disabled={submitting}
+              className={`flex-1 font-semibold uppercase rounded-xl py-3 ${nameOk ? 'bg-error text-white' : 'bg-line text-ink-light cursor-not-allowed'}`}>
               Reject
             </button>
           </div>
-          {!fullName.trim() && (
-            <p className="text-sm text-error text-center">Please fill in your name first</p>
+            {message && (
+            <p className="text-sm text-error text-center">{message}</p>
           )}
         </div>
       </div>
