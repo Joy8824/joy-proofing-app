@@ -2,8 +2,8 @@ import { verifyOrderToken, getOrderStage } from '@/lib/shopify';
 import { getDropboxClient } from '@/lib/dropbox';
 
 export async function POST(request) {
-  const { orderNumber, decision, comment, token } = await request.json();
-  if (!orderNumber || !decision) {
+  const { orderNumber, decision, comment, token, fullName } = await request.json();
+  if (!orderNumber || !decision || !fullName?.trim()) {
     return Response.json({ error: 'Missing data' }, { status: 400 });
   }
 
@@ -42,7 +42,7 @@ try {
     await fetch(process.env.MAKE_DECISION_WEBHOOK_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ orderNumber, decision, comment }),
+      body: JSON.stringify({ orderNumber, decision, comment, fullName: fullName.trim(), consentAt: new Date().toISOString() }),
     });
     return Response.json({ success: true });
   } catch (err) {
