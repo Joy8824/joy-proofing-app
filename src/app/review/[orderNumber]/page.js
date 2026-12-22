@@ -13,6 +13,9 @@ export default function ReviewPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [comment, setComment] = useState('');
+  const [fullName, setFullName] = useState('');
+  const [agreed, setAgreed] = useState(false);
+  const [attempted, setAttempted] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [decisionMade, setDecisionMade] = useState(null);
 
@@ -49,13 +52,24 @@ export default function ReviewPage() {
       .finally(() => setLoading(false));
   }, [linkValid, alreadyDecided, orderNumber, token]);
 
+    function handleDecision(decision) {
+    const ready = fullName.trim() && (decision === 'rejected' || agreed);
+    if (!ready) {
+      setAttempted(decision);
+      return;
+    }
+    setAttempted(null);
+    submitDecision(decision);
+  }
+
+
   async function submitDecision(decision) {
   setSubmitting(true);
   try {
     const res = await fetch('/api/review-decision', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ orderNumber, decision, comment, token }),
+      body: JSON.stringify({ orderNumber, decision, comment, token, fullName }),
     });
     if (!res.ok) {
       const data = await res.json();
@@ -98,8 +112,6 @@ export default function ReviewPage() {
     );
   }
 
-  
-
   if (loading) return <p className="text-center mt-20 text-ink-light">Loading proof…</p>;
   if (error) return <p className="text-center mt-20 text-error">{error}</p>;
 
@@ -125,6 +137,15 @@ export default function ReviewPage() {
     );
   }
 
+    const nameOk = fullName.trim().length > 0;
+  const approveReady = nameOk && agreed;
+  const message =
+    attempted === 'approved' && !approveReady
+      ? 'Please fill out your full name and check the terms box.'
+      : attempted === 'rejected' && !nameOk
+        ? 'Please fill out your full name.'
+        : null;
+
   return (
     <div className="min-h-screen bg-paper flex flex-col">
       <div className="h-6 bg-brand-green" />
@@ -146,12 +167,19 @@ export default function ReviewPage() {
           <div className="text-center mb-6">
             <a href={proof.embedUrl} target="_blank" rel="noreferrer" className="underline text-sm"> Open Proof Full Size </a>
           </div>
-          
-          
 
           <iframe src={`${proof.embedUrl.split('#')[0]}#view=Fit&toolbar=1`} title="Proof" className="w-full flex-1 min-h-[70vh] rounded-2xl border border-line" />
         </div>
         <div className="w-full md:w-64 flex flex-col gap-4">
+          <div>
+            <label className="font-semibold text-ink text-sm mb-1 block">Full name <span className="text-error">*</span></label>
+            <input
+              type="text"
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+              className="w-full rounded-xl border border-line p-3 text-sm text-ink"
+            />
+          </div>
           <div>
             <label className="font-semibold text-ink text-sm mb-2 block">Notes (optional)</label>
             <textarea
@@ -162,16 +190,28 @@ export default function ReviewPage() {
               className="w-full rounded-xl border border-line p-3 text-sm text-ink"
             />
           </div>
+          <label className="flex items-start gap-3 text-sm text-ink">
+            <input
+              type="checkbox"
+              checked={agreed}
+              onChange={(e) => setAgreed(e.target.checked)}
+              className="mt-0.5 h-5 w-5 shrink-0 accent-brand-green"
+            />
+            <span>I have reviewed the entire proof, including the Terms &amp; Conditions on page 1, and I agree to them and approve this artwork for print.</span>
+          </label>
           <div className="flex gap-3">
-            <button onClick={() => submitDecision('approved')} disabled={submitting}
-              className="flex-1 bg-brand-green text-white font-semibold uppercase rounded-xl py-3">
+              <button onClick={() => handleDecision('approved')} disabled={submitting} aria-disabled={!approveReady}
+              className={`flex-1 font-semibold uppercase rounded-xl py-3 ${approveReady ? 'bg-brand-green text-white' : 'bg-line text-ink-light cursor-not-allowed'}`}>
               Approve
             </button>
-            <button onClick={() => submitDecision('rejected')} disabled={submitting}
-              className="flex-1 bg-error text-white font-semibold uppercase rounded-xl py-3">
+              <button onClick={() => handleDecision('rejected')} disabled={submitting}
+              className={`flex-1 font-semibold uppercase rounded-xl py-3 ${nameOk ? 'bg-error text-white' : 'bg-line text-ink-light cursor-not-allowed'}`}>
               Reject
             </button>
           </div>
+            {message && (
+            <p className="text-sm text-error text-center">{message}</p>
+          )}
         </div>
       </div>
     </div>
