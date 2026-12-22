@@ -172,21 +172,21 @@ export default function ReviewPage() {
         </div>
         <div className="w-full md:w-64 flex flex-col gap-4">
           <div>
+            <label className="font-semibold text-ink text-sm mb-1 block">Full name <span className="text-error">*</span></label>
+            <input
+              type="text"
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+              className="w-full rounded-xl border border-line p-3 text-sm text-ink"
+            />
+          </div>
+          <div>
             <label className="font-semibold text-ink text-sm mb-2 block">Notes (optional)</label>
             <textarea
               value={comment}
               onChange={(e) => setComment(e.target.value)}
               rows={8}
               placeholder="Add any comments here…"
-              className="w-full rounded-xl border border-line p-3 text-sm text-ink"
-            />
-          </div>
-          <div>
-            <label className="font-semibold text-ink text-sm mb-1 block">Full name <span className="text-error">*</span></label>
-            <input
-              type="text"
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
               className="w-full rounded-xl border border-line p-3 text-sm text-ink"
             />
           </div>
