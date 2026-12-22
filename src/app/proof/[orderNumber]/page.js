@@ -12,8 +12,7 @@ export default function ProofUploadPage() {
   const [dragActive, setDragActive] = useState(false);
   const [linkValid, setLinkValid] = useState(null);
   const [canUpload, setCanUpload] = useState(null);
-  const [comment, setComment] = useState('');
-  const [ccEmails, setCcEmails] = useState('');
+  const [progress, setProgress] = useState(0);
   const inputRef = useRef(null);
 
     useEffect(() => {
@@ -31,12 +30,6 @@ export default function ProofUploadPage() {
 
   async function uploadFile(file) {
     if (!file) return;
-    const ccList = ccEmails.split(/[,;\s]+/).filter(Boolean);
-    if (ccList.some((e) => !/^\S+@\S+\.\S+$/.test(e))) {
-      setStatus('err');
-      setMsg('One of the additional emails is not valid.');
-      return;
-    }
     setStatus('uploading');
     setProgress(0);
     try {
@@ -45,7 +38,7 @@ export default function ProofUploadPage() {
       await fetch('/api/notify-upload', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ orderNumber, folderType: 'proof', fileName: file.name, token, comment: comment.trim(), ccEmails: ccList.join(',') }),
+        body: JSON.stringify({ orderNumber, folderType: 'proof', fileName: file.name, token }),
       });
 
       setStatus('ok');
@@ -110,31 +103,10 @@ export default function ProofUploadPage() {
           </div>
 
 
-            {status !== 'ok' && (
-            <div className="flex flex-col gap-4 mb-6">
-              <p className="text-ink-light text-sm text-center">
-                Fill these in before adding the file. The email goes out as soon as it uploads.
-              </p>
-              <div>
-                <label className="font-semibold text-ink text-sm mb-1 block">Comment for the customer (optional)</label>
-                <textarea
-                  value={comment}
-                  onChange={(e) => setComment(e.target.value)}
-                  rows={4}
-                  className="w-full rounded-xl border border-line p-3 text-sm text-ink"
-                />
-              </div>
-              <div>
-                <label className="font-semibold text-ink text-sm mb-1 block">Additional emails to CC (optional)</label>
-                <input
-                  type="text"
-                  value={ccEmails}
-                  onChange={(e) => setCcEmails(e.target.value)}
-                  placeholder="name@company.com, name2@company.com"
-                  className="w-full rounded-xl border border-line p-3 text-sm text-ink"
-                />
-              </div>
-            </div>
+          {status !== 'ok' && (
+            <p className="text-ink-light text-sm text-center mb-4">
+             Please upload one proof file at a time. If multiple are uploaded, only the first will be uploaded.
+            </p>
           )}
 
           {status === 'ok' ? (
