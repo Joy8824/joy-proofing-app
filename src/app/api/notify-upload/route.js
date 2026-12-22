@@ -8,7 +8,7 @@ const FOLDER_CONFIG = {
 };
 
 export async function POST(request) {
-  const { orderNumber, folderType, fileName, token } = await request.json();
+  const { orderNumber, folderType, fileName, token, comment, ccEmails } = await request.json();
   const config = FOLDER_CONFIG[folderType];
 
   if (!orderNumber || !config) {
@@ -52,6 +52,7 @@ export async function POST(request) {
       fileLink: folderLink,
       proofFileLink,
       uploadDate, label: config.label,
+      comment: comment || '', ccEmails: ccEmails || '',
     }),
   });
 
