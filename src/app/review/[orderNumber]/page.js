@@ -197,8 +197,14 @@ export default function ReviewPage() {
               onChange={(e) => setAgreed(e.target.checked)}
               className="mt-0.5 h-5 w-5 shrink-0 accent-brand-green"
             />
-            <span>I have reviewed the entire proof, including the Terms &amp; Conditions on page 1, and I agree to them and approve this artwork for print.</span>
-          </label>
+            <span>
+              I have reviewed the entire proof and agree to the{' '}
+              <a href="https://joydisplays.com/pages/proof-terms-conditions" target="_blank" rel="noopener noreferrer" className="underline font-semibold text-brand-green">
+              Terms &amp; Conditions
+              </a>
+              . I approve this artwork for print.
+              </span>
+            </label>
           <div className="flex gap-3">
               <button onClick={() => handleDecision('approved')} disabled={submitting} aria-disabled={!approveReady}
               className={`flex-1 font-semibold uppercase rounded-xl py-3 ${approveReady ? 'bg-brand-green text-white' : 'bg-line text-ink-light cursor-not-allowed'}`}>
