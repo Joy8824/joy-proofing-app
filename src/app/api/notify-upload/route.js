@@ -51,7 +51,7 @@ export async function POST(request) {
     .replace(/>/g, '&gt;')
     .replace(/\n/g, '<br>');
   const commentHtml = note
-    ? `<tr><td style="padding-bottom:22px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td width="4" bgcolor="#719a00" style="width:4px;background-color:#719a00;">&nbsp;</td><td bgcolor="#f4f6ee" style="background-color:#f4f6ee;padding:14px 18px;font-family:Arial,Helvetica,sans-serif;"><div style="font-size:12px;line-height:14px;font-weight:bold;letter-spacing:0.6px;text-transform:uppercase;color:#4f7000;">Note from your graphic rep</div><div style="font-size:15px;line-height:22px;color:#4a4a4a;margin-top:6px;">${noteHtml}</div><div style="font-size:13px;line-height:18px;color:#6b6b6b;margin-top:8px;">You can also see this note on your review page.</div></td></tr></table></td></tr>`
+    ? `<tr><td style="padding-bottom:22px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td width="4" bgcolor="#c0392b" style="width:4px;background-color:#fff3b8;">&nbsp;</td><td bgcolor="#f4f6ee" style="background-color:#fff8d6;padding:14px 18px;font-family:Arial,Helvetica,sans-serif;"><div style="font-size:12px;line-height:14px;font-weight:bold;letter-spacing:0.6px;text-transform:uppercase;color:#c0392b;">Note from your graphic rep</div><div style="font-size:15px;line-height:22px;color:#4a4a4a;margin-top:6px;">${noteHtml}</div><div style="font-size:13px;line-height:18px;color:#6b6b6b;margin-top:8px;">You can also see this note on your review page.</div></td></tr></table></td></tr>`
     : '';
 
   if (folderType === 'proof') {

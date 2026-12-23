@@ -113,7 +113,7 @@ export default function ReviewPage() {
   }
 
   if (loading) return <p className="text-center mt-20 text-ink-light">Loading proof…</p>;
-  if (error) return <p className="text-center mt-20 text-error">{error}</p>;
+  if (error) return <p className="text-center mt-20 text-[#c0392b]">{error}</p>;
 
   if (decisionMade) {
     return (
@@ -169,8 +169,8 @@ export default function ReviewPage() {
           </div>
 
           {proof.comment && (
-            <div className="mb-4 rounded-2xl bg-[#f1f5e6] px-5 py-4">
-              <p className="text-xs font-bold uppercase tracking-wide text-[#3f6a18] mb-1">Note from your graphic rep</p>
+            <div className="mb-4 rounded-2xl bg-[#fff8d6] px-5 py-4">
+              <p className="text-xs font-bold uppercase tracking-wide text-[#c0392b] mb-1">Note from your graphic rep</p>
               <p className="text-ink text-[15px] leading-relaxed whitespace-pre-wrap">{proof.comment}</p>
             </div>
           )}
