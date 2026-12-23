@@ -25,7 +25,7 @@ export async function GET(request) {
 
   try {
     const result = await dbx.filesListFolder({ path: folderPath });
-    const files = result.result.entries.filter((e) => e['.tag'] === 'file' && e.name !== '.decision.json');
+    const files = result.result.entries.filter((e) => e['.tag'] === 'file' && !e.name.startsWith('.')
     if (!files.length) {
       return Response.json({ error: 'No proof found' }, { status: 404 });
     }
@@ -43,7 +43,15 @@ export async function GET(request) {
       shareUrl = existing.result.links[0]?.url;
     }
 
-    return Response.json({ fileName: latest.name, embedUrl: shareUrl.replace(/dl=0|dl=1/g, 'raw=1') });
+    let comment = '';
+    try {
+      const noteFile = await dbx.filesDownload({ path: `${folderPath}/.proof-note.json` });
+      comment = JSON.parse(noteFile.result.fileBinary.toString()).comment || '';
+    } catch {
+      // no note saved for this proof
+    }
+
+    return Response.json({ fileName: latest.name, embedUrl: shareUrl.replace(/dl=0|dl=1/g, 'raw=1'), comment });
   } catch (err) {
     console.error('Proof fetch error:', err);
     return Response.json({ error: 'Failed to load proof' }, { status: 500 });

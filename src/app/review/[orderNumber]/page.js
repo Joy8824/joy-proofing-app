@@ -168,6 +168,13 @@ export default function ReviewPage() {
             <a href={proof.embedUrl} target="_blank" rel="noreferrer" className="underline text-sm"> Open Proof Full Size </a>
           </div>
 
+          {proof.comment && (
+            <div className="mb-4 rounded-2xl bg-[#f1f5e6] px-5 py-4">
+              <p className="text-xs font-bold uppercase tracking-wide text-[#3f6a18] mb-1">Note from your graphic rep</p>
+              <p className="text-ink text-[15px] leading-relaxed whitespace-pre-wrap">{proof.comment}</p>
+            </div>
+          )}
+
           <iframe src={`${proof.embedUrl.split('#')[0]}#view=Fit&toolbar=1`} title="Proof" className="w-full flex-1 min-h-[70vh] rounded-2xl border border-line" />
         </div>
         <div className="w-full md:w-64 flex flex-col gap-4">
