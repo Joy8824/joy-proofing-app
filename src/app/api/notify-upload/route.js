@@ -62,7 +62,7 @@ export async function POST(request) {
       fileLink: folderLink,
       proofFileLink,
       uploadDate, label: config.label,
-      comment: comment || '', commentHtml, ccEmails: ccEmails || '',
+      comment: comment || '', commentHtml, ccEmails: ccEmails ? ccEmails.split(',') : [],
     }),
   });
 
