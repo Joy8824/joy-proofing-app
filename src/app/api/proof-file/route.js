@@ -45,10 +45,11 @@ export async function GET(request) {
 
     let comment = '';
     try {
-      const noteFile = await dbx.filesDownload({ path: `${folderPath}/.proof-note.json` });
-      comment = JSON.parse(noteFile.result.fileBinary.toString()).comment || '';
-    } catch {
-      // no note saved for this proof
+      const tmp = await dbx.filesGetTemporaryLink({ path: `${folderPath}/.proof-note.json` });
+      const noteRes = await fetch(tmp.result.link);
+      comment = (await noteRes.json()).comment || '';
+    } catch (err) {
+      console.error('Proof note read error:', err);
     }
 
     return Response.json({ fileName: latest.name, embedUrl: shareUrl.replace(/dl=0|dl=1/g, 'raw=1'), comment });
