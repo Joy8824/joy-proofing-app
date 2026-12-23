@@ -25,7 +25,7 @@ export async function GET(request) {
 
   try {
     const result = await dbx.filesListFolder({ path: folderPath });
-    const files = result.result.entries.filter((e) => e['.tag'] === 'file' && !e.name.startsWith('.')
+    const files = result.result.entries.filter((e) => e['.tag'] === 'file' && !e.name.startsWith('.'));
     if (!files.length) {
       return Response.json({ error: 'No proof found' }, { status: 404 });
     }
