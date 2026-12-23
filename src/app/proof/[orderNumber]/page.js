@@ -136,7 +136,7 @@ export default function ProofUploadPage() {
                     onDrop={handleDrop}
                     onClick={() => inputRef.current?.click()}
                     className={`h-64 flex flex-col items-center justify-center rounded-2xl border-2 border-dashed px-6 text-center cursor-pointer transition-colors ${
-                      dragActive ? 'border-brand-green bg-paper-soft' : 'border-line'
+                      dragActive ? 'border-brand-green bg-paper-soft' : 'border-line bg-[#fafbf6]'
                     }`}
                   >
                     <input
@@ -156,6 +156,11 @@ export default function ProofUploadPage() {
                       </>
                     ) : (
                       <>
+                          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#6a9a1f" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="mb-2" aria-hidden="true">
+                          <path d="M12 16V4" />
+                          <path d="M7 9l5-5 5 5" />
+                          <path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" />
+                        </svg>
                         <p className="text-ink font-medium mb-1">Drop your file here, or click to browse</p>
                         <p className="text-ink-light text-sm">PNG, JPG, PDF, PSD or AI · one file at a time</p>
                       </>
